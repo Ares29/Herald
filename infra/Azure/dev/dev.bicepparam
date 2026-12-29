@@ -8,9 +8,8 @@ param maximumInstanceCount = 1
 param httpConcurrencyPerInstance = 16
 param entraInstance = 'https://scaurz.ciamlogin.com'
 
-// Not a secret. The extension can only be created once Herald has a URL, so the first deploy uses this all-zero
-// placeholder, which rejects every call. Replace it with the client ID of the extension's app registration, then redeploy.
-param entraExtensionClientId = '00000000-0000-0000-0000-000000000000'
+// Client ID of the 'Herald Email OTP (dev)' app registration in the external tenant. Not a secret.
+param entraExtensionClientId = 'ccf8651e-7bfa-4f8a-9b49-6e3a36b1f74d'
 
 // Sourced from the Paddock Key Vault.
 // Populated by the CI/CD pipeline at deploy time — do not hardcode here.
