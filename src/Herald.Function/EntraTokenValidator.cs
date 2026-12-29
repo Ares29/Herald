@@ -37,8 +37,8 @@ public sealed class EntraTokenValidator
     }
 
     /// <summary>
-    /// Takes no cancellation token on purpose. When Entra gives up on a slow call, finishing it still caches the signing
-    /// keys for the next one and still logs how long it took.
+    /// Takes no cancellation token on purpose. When Entra gives up on a slow call, loading the signing keys still finishes
+    /// and caches them, which helps its retry.
     /// </summary>
     public async Task<TokenCheckResult> ValidateAsync(string? authorizationHeader)
     {

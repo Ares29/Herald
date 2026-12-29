@@ -11,6 +11,14 @@ param entraInstance = 'https://scaurz.ciamlogin.com'
 // Client ID of the 'Herald Email OTP (dev)' app registration in the external tenant. Not a secret.
 param entraExtensionClientId = 'ccf8651e-7bfa-4f8a-9b49-6e3a36b1f74d'
 
+param emailFromAddress = 'no-reply@scaurz.com'
+param emailFromName = 'Scaurz'
+// Served by Ceremony from public/email. Emails already sent keep loading it, so it must never change.
+param emailLogoUrl = 'https://www.dev.scaurz.com/email/scaurz-logo.png'
+// Must match the region of the ZeptoMail account.
+param zeptoMailBaseUrl = 'https://api.zeptomail.eu'
+
 // Sourced from the Paddock Key Vault.
 // Populated by the CI/CD pipeline at deploy time — do not hardcode here.
 param entraTenantId = readEnvironmentVariable('ENTRA_TENANT_ID')
+param zeptoMailToken = readEnvironmentVariable('ZEPTOMAIL_SEND_TOKEN')

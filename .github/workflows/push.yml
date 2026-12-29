@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   test:
-    name: Build
+    name: Run Tests & Coverage
     runs-on: ubuntu-latest
     permissions:
       contents: read

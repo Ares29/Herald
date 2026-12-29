@@ -9,6 +9,13 @@ param appInsightsConnectionString string
 param entraInstance string
 param entraTenantId string
 param entraExtensionClientId string
+param emailFromAddress string
+param emailFromName string
+param emailLogoUrl string
+param zeptoMailBaseUrl string
+
+@secure()
+param zeptoMailToken string
 param alwaysReadyInstances int
 param maximumInstanceCount int
 param httpConcurrencyPerInstance int
@@ -70,6 +77,26 @@ resource functionApp 'Microsoft.Web/sites@2024-04-01' = {
         {
           name: 'Entra__ExtensionClientId'
           value: entraExtensionClientId
+        }
+        {
+          name: 'Email__FromAddress'
+          value: emailFromAddress
+        }
+        {
+          name: 'Email__FromName'
+          value: emailFromName
+        }
+        {
+          name: 'Email__LogoUrl'
+          value: emailLogoUrl
+        }
+        {
+          name: 'ZeptoMail__BaseUrl'
+          value: zeptoMailBaseUrl
+        }
+        {
+          name: 'ZeptoMail__Token'
+          value: zeptoMailToken
         }
       ]
     }

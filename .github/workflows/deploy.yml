@@ -73,6 +73,14 @@ jobs:
           ENTRA_TENANT_ID=$(az keyvault secret show --vault-name "$KV_NAME" --name "entra-$ENVIRONMENT-tenant-id" --query value -o tsv)
           echo "ENTRA_TENANT_ID=$ENTRA_TENANT_ID" >> "$GITHUB_ENV"
 
+          ZEPTOMAIL_SEND_TOKEN=$(az keyvault secret show --vault-name "$KV_NAME" --name "zeptomail-$ENVIRONMENT-send-token" --query value -o tsv || true)
+          if [ -z "$ZEPTOMAIL_SEND_TOKEN" ]; then
+            echo "Error: zeptomail-$ENVIRONMENT-send-token is missing from $KV_NAME. Deploy Paddock with the ZEPTOMAIL_SEND_TOKEN secret first."
+            exit 1
+          fi
+          echo "::add-mask::$ZEPTOMAIL_SEND_TOKEN"
+          echo "ZEPTOMAIL_SEND_TOKEN=$ZEPTOMAIL_SEND_TOKEN" >> "$GITHUB_ENV"
+
       - name: Deploy infrastructure
         id: infra
         run: |

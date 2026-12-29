@@ -19,6 +19,22 @@ param entraTenantId string
 @description('Client ID of the custom authentication extension\'s app registration. Only tokens issued for it are accepted.')
 param entraExtensionClientId string
 
+@description('Address the verification email is sent from. Its domain must be verified in ZeptoMail.')
+param emailFromAddress string
+
+@description('Display name the verification email is sent from.')
+param emailFromName string
+
+@description('Public URL of the logo in the email.')
+param emailLogoUrl string
+
+@description('Base URL of ZeptoMail\'s API. Depends on the account\'s region, and the token only works in that region.')
+param zeptoMailBaseUrl string
+
+@description('ZeptoMail Send Mail Token. Sourced from Paddock Key Vault.')
+@secure()
+param zeptoMailToken string
+
 @description('Instances that are always running, which avoids cold starts but is billed all the time. 0 allows scale to zero.')
 param alwaysReadyInstances int
 
@@ -86,6 +102,11 @@ module functionApp 'modules/function-app.bicep' = {
     entraInstance: entraInstance
     entraTenantId: entraTenantId
     entraExtensionClientId: entraExtensionClientId
+    emailFromAddress: emailFromAddress
+    emailFromName: emailFromName
+    emailLogoUrl: emailLogoUrl
+    zeptoMailBaseUrl: zeptoMailBaseUrl
+    zeptoMailToken: zeptoMailToken
     alwaysReadyInstances: alwaysReadyInstances
     maximumInstanceCount: maximumInstanceCount
     httpConcurrencyPerInstance: httpConcurrencyPerInstance

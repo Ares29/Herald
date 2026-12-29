@@ -1,5 +1,5 @@
-name: Build
-description: Build the solution. Herald has no tests yet.
+name: Run Tests & Coverage
+description: Build, test, and generate a coverage report.
 
 runs:
   using: composite
@@ -16,3 +16,25 @@ runs:
     - name: Build
       run: dotnet build --no-restore --configuration Release
       shell: bash
+
+    - name: Run tests
+      run: dotnet test --no-build --configuration Release --results-directory ./coverage --coverage --coverage-output-format cobertura
+      shell: bash
+
+    - name: Install ReportGenerator
+      run: dotnet tool install --global dotnet-reportgenerator-globaltool
+      shell: bash
+
+    - name: Generate coverage report
+      run: reportgenerator -reports:"./coverage/**/*.cobertura.xml" -targetdir:"./coverage/report" -reporttypes:"HtmlInline_AzurePipelines;Cobertura;MarkdownSummaryGithub"
+      shell: bash
+
+    - name: Write coverage to job summary
+      run: cat ./coverage/report/SummaryGithub.md >> $GITHUB_STEP_SUMMARY
+      shell: bash
+
+    - name: Upload coverage report
+      uses: actions/upload-artifact@v6
+      with:
+        name: coverage-report
+        path: ./coverage/report

@@ -1,0 +1,12 @@
+{
+  "stryker-config": {
+    "test-runner": "mtp",
+    "project": "Herald.Function.csproj",
+    "coverage-analysis": "all",
+    "concurrency": 1,
+    "additional-timeout": 30000,
+    "ignore-mutations": [
+      "string"
+    ]
+  }
+}

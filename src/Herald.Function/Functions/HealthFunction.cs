@@ -20,9 +20,14 @@ public sealed class HealthFunction
         _logger = logger;
     }
 
+    [Function("HealthLive")]
+    public IActionResult Live(
+        [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "health/live")] HttpRequest request) => new NoContentResult();
+
     /// <summary>
     /// Loads Entra's signing keys, so it also works as a wake-up call: the next real call finds the app started and the
-    /// keys cached. Anyone can call it, so it must stay cheap.
+    /// keys cached. Anyone can call it, so it must stay cheap and never
+    /// contact ZeptoMail.
     /// </summary>
     [Function("HealthReady")]
     public async Task<IActionResult> ReadyAsync(
