@@ -15,8 +15,8 @@ param emailFromAddress = 'no-reply@scaurz.com'
 param emailFromName = 'Scaurz'
 // Served by Ceremony from public/email. Emails already sent keep loading it, so it must never change.
 param emailLogoUrl = 'https://www.dev.scaurz.com/email/scaurz-logo.png'
-// Must match the region of the ZeptoMail account.
-param zeptoMailBaseUrl = 'https://api.zeptomail.eu'
+// The ZeptoMail (now Zoho CPaaS) account is in Zoho's UK region, and its token only works there.
+param zeptoMailBaseUrl = 'https://cpaas.zoho.uk'
 
 // Sourced from the Paddock Key Vault.
 // Populated by the CI/CD pipeline at deploy time — do not hardcode here.
