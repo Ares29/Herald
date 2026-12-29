@@ -6,12 +6,13 @@ Ground rules and cross-cutting architecture are in the root `../CLAUDE.md`; this
 
 ## How it works
 
-Entra External ID still generates and checks the code. Its custom authentication extension (event `EmailOtpSend`) calls `POST /email-otp-send`, and Herald sends the email through Zoho ZeptoMail.
+Entra External ID still generates and checks the code. Its custom authentication extension (event `EmailOtpSend`) calls `POST /email-otp-send`, and Herald sends the email through Zoho ZeptoMail, which Zoho renamed Zoho CPaaS in September 2026.
 
 - **Entra waits at most 2 seconds**, and retries once. Herald gives up after 1.7 seconds and never retries itself.
 - **Any answer other than 200 makes Entra send Microsoft's own email.** That fallback is set on the event listener in the external tenant, not in this repo. So return 200 only after ZeptoMail has accepted the email; a false success leaves the user with no email at all.
 - The success action is called `continueWithDefaultBehavior`, but it means that the email has been sent.
 - A user can occasionally get two emails, because of Entra's retry or the fallback. This is accepted, so don't add storage to prevent it.
+- After a cold start in dev, Entra often gives up on its first call (logged by Azure as a 499) and its retry succeeds a second later. That is normal.
 - `requestType` is `signIn` even for a sign-up, so never branch on it.
 
 | Situation | Response |
@@ -55,4 +56,16 @@ Made by hand in the external tenant, not by Bicep:
 | Extension | `Herald (dev)`, `dd4dff0c-1ffe-4e3d-846e-b4cf89108bd9` |
 | Listener, with the fallback on | `56377564-46b4-4b30-bfbc-94b3b931b963`, for `Scaurz Native Auth (dev)` only |
 
-Deleting the listener turns Herald off and brings back Microsoft's email, with no code change.
+Deleting the listener turns Herald off and brings back Microsoft's email, with no code change. Do that before destroying dev for a long time: Entra would otherwise keep sending addresses and codes to a URL that someone else could claim.
+
+## Zoho
+
+- The account is in Zoho's **UK** region (`cpaas.zoho.uk`), and its token only works there. The token is the `ZEPTOMAIL_SEND_TOKEN` secret in Paddock's `dev` environment, which Paddock copies to Key Vault. After changing it, deploy Paddock and then Herald.
+- `scaurz.com` is verified with a DKIM (TXT) and a bounce (CNAME) record in GoDaddy. The domain's DMARC policy is `reject`, so removing either record can stop emails arriving.
+- Credits expire, and when they run out users get Microsoft's email. Zoho may also close an account with too many bounces or spam complaints.
+- Emails to `@scaurz.com` addresses are accepted but don't show up in the mailbox, probably because a filter treats them as spoofed. Test with another provider.
+
+## Known gaps
+
+- "Sent" means that ZeptoMail accepted the email, not that it arrived. The fallback doesn't cover an email lost after that.
+- If Ceremony gets a password reset, the same event will send this email, and "finish creating your account" will be wrong.
