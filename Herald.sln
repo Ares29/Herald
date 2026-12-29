@@ -1,0 +1,21 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{6B0F5C0B-0D4E-4C55-9E0C-7F2B7E0F6A11}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Herald.Function", "src\Herald.Function\Herald.Function.csproj", "{C3D7A1E4-52B8-4F0D-8A36-1E9B4D7C2F58}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{C3D7A1E4-52B8-4F0D-8A36-1E9B4D7C2F58} = {6B0F5C0B-0D4E-4C55-9E0C-7F2B7E0F6A11}
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{C3D7A1E4-52B8-4F0D-8A36-1E9B4D7C2F58}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C3D7A1E4-52B8-4F0D-8A36-1E9B4D7C2F58}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C3D7A1E4-52B8-4F0D-8A36-1E9B4D7C2F58}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C3D7A1E4-52B8-4F0D-8A36-1E9B4D7C2F58}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

@@ -1,0 +1,123 @@
+name: Deploy 🚀
+run-name: "Deploy ${{ inputs.version != '' && inputs.version || 'latest' }} to ${{ inputs.environment == 'dev' && 'Dev' || inputs.environment == 'prd' && 'Prd' || inputs.environment }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Environment to deploy to'
+        required: true
+        default: 'dev'
+        type: choice
+        options:
+          - dev
+      version:
+        description: 'Version tag to deploy (e.g. v1.2.0). Defaults to latest release.'
+        required: false
+        type: string
+
+permissions:
+  id-token: write
+  contents: read
+
+# Two deploys at once could finish in either order, so a second one waits.
+concurrency:
+  group: deploy-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy Herald
+    runs-on: ubuntu-latest
+
+    env:
+      ENVIRONMENT: ${{ inputs.environment }}
+      RESOURCE_GROUP: scaurz-${{ inputs.environment }}-hrd-rg
+      PADDOCK_RESOURCE_GROUP: scaurz-${{ inputs.environment }}-pad-rg
+
+    steps:
+      - uses: actions/checkout@v6
+
+      # Before anything in Azure changes, so that a missing release fails safely.
+      - name: Download the release package
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          TAG="$VERSION"
+          if [ -z "$TAG" ]; then
+            TAG=$(gh release view --json tagName -q '.tagName' 2>/dev/null || true)
+            if [ -z "$TAG" ]; then
+              echo "No releases found. Run create-release first."
+              exit 1
+            fi
+          fi
+          echo "Deploying $TAG"
+          gh release download "$TAG" --pattern herald-function.zip
+
+      - name: Log in to Azure
+        uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Fetch settings from Paddock Key Vault
+        run: |
+          # The vault name ends in a generated suffix, so look it up by resource group.
+          KV_NAME=$(az keyvault list --resource-group "$PADDOCK_RESOURCE_GROUP" --query "[0].name" -o tsv)
+          if [ -z "$KV_NAME" ]; then
+            echo "Error: no Key Vault found in $PADDOCK_RESOURCE_GROUP. Deploy Paddock first."
+            exit 1
+          fi
+          ENTRA_TENANT_ID=$(az keyvault secret show --vault-name "$KV_NAME" --name "entra-$ENVIRONMENT-tenant-id" --query value -o tsv)
+          echo "ENTRA_TENANT_ID=$ENTRA_TENANT_ID" >> "$GITHUB_ENV"
+
+      - name: Deploy infrastructure
+        id: infra
+        run: |
+          az deployment sub create \
+            --location uksouth \
+            --template-file infra/Azure/main.bicep \
+            --parameters "infra/Azure/$ENVIRONMENT/$ENVIRONMENT.bicepparam" \
+            --name "herald-$ENVIRONMENT-${{ github.run_number }}" \
+            --query "properties.outputs" -o json > /tmp/outputs.json
+          echo "app=$(jq -r '.functionAppName.value' /tmp/outputs.json)" >> "$GITHUB_OUTPUT"
+          echo "host=$(jq -r '.functionHostName.value' /tmp/outputs.json)" >> "$GITHUB_OUTPUT"
+
+      # The app reads the package from storage with its own identity. On the first deploy that role can take a few minutes
+      # to take effect, so retry before failing.
+      - name: Deploy the function
+        env:
+          APP: ${{ steps.infra.outputs.app }}
+        run: |
+          for attempt in 1 2 3 4; do
+            if az functionapp deployment source config-zip \
+              --resource-group "$RESOURCE_GROUP" \
+              --name "$APP" \
+              --src herald-function.zip; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 4 ]; then
+              echo "Attempt $attempt failed. Retrying in 60 seconds..."
+              sleep 60
+            fi
+          done
+          echo "ERROR: couldn't deploy the package to $APP."
+          exit 1
+
+      - name: Wait for the function to be ready
+        env:
+          HOST: ${{ steps.infra.outputs.host }}
+        run: |
+          for i in $(seq 1 30); do
+            HEALTH=$(curl -s -o /dev/null -m 30 -w "%{http_code}" "https://$HOST/health/ready" || true)
+            echo "Health: $HEALTH"
+            if [ "$HEALTH" = "204" ]; then
+              echo "Target URL for the custom authentication extension: \`https://$HOST/email-otp-send\`" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "ERROR: Herald did not become ready."
+          exit 1

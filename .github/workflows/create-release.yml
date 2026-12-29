@@ -1,0 +1,55 @@
+name: Create Release 📦
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  create-release:
+    name: Build & create GitHub Release
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      # Builds the tagged commit, so the package always matches its version.
+      - name: Check out latest version tag
+        id: version
+        run: |
+          TAG=$(git tag --list 'v*.*.*' | sort -V | tail -1)
+          if [ -z "$TAG" ]; then
+            echo "No version tags found. Push to main first to generate a tag."
+            exit 1
+          fi
+          git checkout --quiet "$TAG"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "Releasing $TAG"
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Publish
+        run: dotnet publish src/Herald.Function/Herald.Function.csproj --configuration Release --output publish
+
+      # Zipping "." keeps the hidden .azurefunctions folder, which the Functions host needs.
+      - name: Package
+        run: |
+          cd publish
+          test -d .azurefunctions
+          zip -qr ../herald-function.zip .
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          gh release create "$TAG" herald-function.zip \
+            --title "$TAG" \
+            --generate-notes \
+            --latest
