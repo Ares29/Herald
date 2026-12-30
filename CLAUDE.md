@@ -17,9 +17,9 @@ Entra External ID still generates and checks the code. Its custom authentication
 
 | Situation | Response |
 |---|---|
-| Missing or invalid token | 401 |
+| Missing or invalid token, or Entra's signing keys can't be loaded | 401 |
 | Unreadable body, no address, or a code that isn't all digits | 400 |
-| ZeptoMail refuses, fails or is too slow | 502 |
+| ZeptoMail refuses or fails, or the time runs out at any step | 502 |
 | ZeptoMail accepts | 200 |
 
 ## Structure

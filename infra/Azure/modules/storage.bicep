@@ -5,7 +5,7 @@ param identityPrincipalId string
 @description('Blob container that holds the deployed function package.')
 param deploymentContainerName string
 
-@description('Storage account redundancy SKU (e.g. Standard_LRS for dev, Standard_ZRS or Standard_GZRS for prod).')
+@description('Storage account redundancy SKU (e.g. Standard_LRS for dev, Standard_ZRS or Standard_GZRS for prd).')
 @allowed(['Standard_LRS', 'Standard_ZRS', 'Standard_GRS', 'Standard_RAGRS', 'Standard_GZRS', 'Standard_RAGZRS'])
 param storageSku string
 

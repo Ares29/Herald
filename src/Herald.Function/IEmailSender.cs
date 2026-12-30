@@ -3,7 +3,7 @@ namespace Herald.Function;
 public interface IEmailSender
 {
     /// <summary>
-    /// Returns once the provider has accepted or refused the email. Cancelling throws
+    /// Returns once the provider has accepted or refused the email, or couldn't be reached. Cancelling throws
     /// <see cref="OperationCanceledException"/>, and the provider may still have accepted it.
     /// </summary>
     Task<EmailSendResult> SendAsync(Email email, CancellationToken cancellationToken);
