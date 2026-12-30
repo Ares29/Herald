@@ -40,7 +40,7 @@ Entra External ID still generates and checks the code. Its custom authentication
 
 ## Hosting
 
-- Runs on the **Flex Consumption** plan, not Container Apps like Anorak's and Obsidian's functions. It was chosen on cost.
+- Runs on the **Flex Consumption** plan, not Container Apps like Anorak's function. It was chosen on cost.
 - `dev` scales to zero: `alwaysReadyInstances = 0`. **`prd` must use `alwaysReadyInstances = 1`**, because a cold start can take longer than Entra waits. Both use `maximumInstanceCount = 1`, which doesn't count always-ready instances.
 - A production always-ready instance was estimated at £5 to £6.50 a month including VAT. Check the Azure pricing calculator before the first production deployment.
 - The function app's name must never change, because Entra stores its URL.
