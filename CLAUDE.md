@@ -63,7 +63,6 @@ Deleting the listener turns Herald off and brings back Microsoft's email, with n
 - The account is in Zoho's **UK** region (`cpaas.zoho.uk`), and its token only works there. The token is the `ZEPTOMAIL_SEND_TOKEN` secret in Paddock's `dev` environment, which Paddock copies to Key Vault. After changing it, deploy Paddock and then Herald.
 - `scaurz.com` is verified with a DKIM (TXT) and a bounce (CNAME) record in GoDaddy. The domain's DMARC policy is `reject`, so removing either record can stop emails arriving.
 - Credits expire, and when they run out users get Microsoft's email. Zoho may also close an account with too many bounces or spam complaints.
-- Emails to `@scaurz.com` addresses are accepted but don't show up in the mailbox, probably because a filter treats them as spoofed. Test with another provider.
 
 ## Known gaps
 
