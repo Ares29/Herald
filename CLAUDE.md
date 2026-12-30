@@ -27,7 +27,7 @@ Entra External ID still generates and checks the code. Its custom authentication
 - `src/Herald.Function/Functions` — `EmailOtpSendFunction` (HTTP only) and `HealthFunction`
 - `src/Herald.Function/EntraTokenValidator.cs` — the endpoint's only protection, since the function is anonymous
 - `src/Herald.Function/ZeptoMailSender.cs` — the only code that knows about Zoho, behind `IEmailSender`
-- `src/Herald.Function/Templates/VerificationEmail.html` — the approved design. Don't restyle or reword it without being asked. The `format-detection` tag asks email apps not to turn the code into a phone number link
+- `src/Herald.Function/Templates/VerificationEmail.html` — the approved design. Don't restyle or reword it without being asked. The `format-detection` tag asks email apps not to turn the code into a phone number link. The `<style>` block only undoes Outlook's dark mode, which lightens dark backgrounds and marks what it changed with `data-ogsb`. Keep its colours the same as the inline ones, and never move its gradients inline: in an app that darkens the text too, they would hide the code
 - `tests/Herald.Tests.Integration` — black-box tests against a fake Entra and ZeptoMail
 - `infra/Azure` — Bicep for Herald's Azure resources, with one parameter file per environment
 
